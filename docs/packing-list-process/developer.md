@@ -58,6 +58,35 @@ logic) are documented in [validation-rules.md](./validation-rules.md).
 
 - [src/services/trade-service-bus-service.js](../../src/services/trade-service-bus-service.js) — `sendMessageToQueue()`
 
+PLP sends a processing-result message to the Trade Platform Service Bus:
+
+```json
+{
+  "body": {
+    "applicationId": "123456789",
+    "approvalStatus": "approved",
+    "failureReasons": ""
+  },
+  "type": "uk.gov.trade.plp",
+  "source": "trade-exportscore-plp",
+  "messageId": "c91ec4bb-ff9c-4f17-9271-c98a4c98d3a2",
+  "correlationId": "0d67b15c-6879-4970-b5a7-3f0e721f50c3",
+  "subject": "plp.idcoms.parsed",
+  "contentType": "application/json",
+  "applicationProperties": {
+    "EntityKey": "123456789",
+    "PublisherId": "PLP",
+    "SchemaVersion": 1,
+    "Type": "Internal",
+    "Status": "Complete",
+    "TimestampUtc": 1795786680000
+  }
+}
+```
+
+`messageId` and `correlationId` are generated for each message.
+`TimestampUtc` is generated as Unix epoch time in milliseconds.
+
 ## Parser Factory
 
 - `findParser()` — Step 5: discovers the appropriate parser based on file type and content.
@@ -109,12 +138,33 @@ POST /process-packing-list
 Content-Type: application/json
 
 {
-  "application_id": "string",
-  "packing_list_blob": "https://{ehcoBlobAccount}.blob.core.windows.net/{ehcoContainer}/file.xlsx",
+  "packing_list_blob": "https://sndexpinfsto002.blob.core.windows.net/application-forms/1816178042827/supplementary-documents/happypath.xlsx",
+  "application_id": "1816178042827",
   "SupplyChainConsignment": {
+    "Consignor": {
+      "DefraCustomer": {
+        "OrgId": "d3b3b3b3-3b3b-3b3b-3b3b-3b3b3b3b3b3b"
+      }
+    },
+    "Consignee": {
+      "DefraCustomer": {
+        "OrgId": "d3b3b3b3-3b3b-3b3b-3b3b-3b3b3b3b3b3b"
+      }
+    },
+    "OperatorResponsibleForConsignment": {
+      "TRACES": {
+        "OperatorId": "12355"
+      },
+      "system": "EHCO"
+    },
     "DispatchLocation": {
       "IDCOMS": {
-        "EstablishmentId": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+        "EstablishmentId": "d3b3b3b3-3b3b-3b3b-3b3b-3b3b3b3b3b3b"
+      }
+    },
+    "DestinationLocation": {
+      "IDCOMS": {
+        "EstablishmentId": "d3b3b3b3-3b3b-3b3b-3b3b-3b3b3b3b3b3b"
       }
     }
   }
@@ -125,19 +175,20 @@ Content-Type: application/json
 account/container (`ehcoBlob.blobStorageAccount`, `ehcoBlob.containerName`).
 `EstablishmentId` must be a valid UUID string.
 
-### Response — success, matched (200 OK)
+### Response — success (200 OK)
 
 ```json
 {
   "result": "success",
   "data": {
     "approvalStatus": "approved",
-    "reasonsForFailure": null,
-    "parserModel": "ASDA1"
+    "reasonsForFailure": [],
+    "parserModel": "ASDA3"
   }
 }
 ```
 
+`reasonsForFailure` is an array and is empty when there are no failure reasons.
 `approvalStatus` is one of `approved`, `rejected_ineligible` (prohibited/
 ineligible items), `rejected_coo` (country-of-origin rules failed), or
 `rejected_other` (other validation failures).
@@ -170,8 +221,71 @@ ineligible items), `rejected_coo` (country-of-origin rules failed), or
 ```json
 {
   "result": "failure",
-  "error": "Failed to download blob from storage",
+  "error": "Something went wrong",
   "errorType": "server"
+}
+```
+
+## Persisted S3 Record
+
+After processing, PLP stores a mapped JSON record in S3. This record contains
+more detail than the HTTP response, including the dispatch location, creation
+time and parsed items. The scheduled TDS sync transfers this JSON file to TDS.
+
+```json
+{
+  "applicationId": 1162,
+  "registrationApprovalNumber": "RMS-GB-000162-001",
+  "allRequiredFieldsPresent": false,
+  "parserModel": "model-1",
+  "reasonsForFailure": "Invalid weight specifications in sheet \"(DO NOT SORT) Packing List\" row 58 through row 620.\n",
+  "dispatchLocationNumber": "RMS-GB-000162-001",
+  "createdAt": "2026-03-20T09:40:05.123",
+  "approvalStatus": "rejected_ineligible",
+  "items": [
+    {
+      "description": "Generic drink brand 330ML CAN",
+      "natureOfProducts": null,
+      "typeOfTreatment": null,
+      "commodityCode": 2202100000,
+      "numberOfPackages": 39,
+      "totalWeight": 43.99,
+      "totalWeightUnit": "KGs",
+      "countryOfOrigin": "NL",
+      "nirms": null,
+      "row": 1,
+      "location": "Sheet1",
+      "failure": "Prohibited item identified on the packing list"
+    },
+    {
+      "description": "SPARKLING WATER 500ML",
+      "natureOfProducts": null,
+      "typeOfTreatment": null,
+      "commodityCode": 3004900000,
+      "numberOfPackages": 14,
+      "totalWeight": 24.26,
+      "totalWeightUnit": "KGs",
+      "countryOfOrigin": "FR",
+      "nirms": null,
+      "row": 56,
+      "location": "Sheet1",
+      "failure": null
+    },
+    {
+      "description": null,
+      "natureOfProducts": null,
+      "typeOfTreatment": null,
+      "commodityCode": 3306900000,
+      "numberOfPackages": null,
+      "totalWeight": 71.88,
+      "totalWeightUnit": "KGs",
+      "countryOfOrigin": "IE",
+      "nirms": null,
+      "row": 999,
+      "location": "Sheet3",
+      "failure": "Product description is missing; No of packages is invalid; Total net weight is invalid"
+    }
+  ]
 }
 ```
 
