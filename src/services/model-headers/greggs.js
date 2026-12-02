@@ -24,12 +24,12 @@ const pdfGreggsHeaders = {
       description: {
         regex: /Short description/i,
         x1: 70,
-        x2: 165
+        x2: 145
       },
       number_of_packages: {
         regex: /ORDER QTY/i,
-        x1: 250,
-        x2: 300
+        x1: 240,
+        x2: 260
       },
       total_net_weight_kg: {
         // The header wraps across two lines ("TOTAL NET" above "WEIGHT kg"), so

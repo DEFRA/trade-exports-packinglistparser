@@ -105,7 +105,7 @@ function findHeaderBottom(pageContent) {
     )
     .map((item) => item.y)
 
-  return headerYs.length > 0 ? Math.max(...headerYs) : 0
+  return headerYs.length > 0 ? Math.max(...headerYs) + ROW_Y_TOLERANCE : 0
 }
 
 /**
