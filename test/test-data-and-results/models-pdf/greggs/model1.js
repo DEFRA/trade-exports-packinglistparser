@@ -70,16 +70,16 @@ function buildRow(yBase, values) {
   return [
     { x: 53, y: yBase, str: values.article ?? '5000000', width: 15 },
     { x: 82, y: yBase, str: values.description, width: 60 },
-    { x: 702, y: yBase + 0.2, str: 'SPS', width: 10 },
-    { x: 750, y: yBase + 0.2, str: values.countryOfOrigin, width: 15 },
-    { x: 283, y: yBase + 0.5, str: values.orderQty, width: 10 },
-    { x: 323, y: yBase + 0.5, str: values.grossWeight, width: 20 },
-    { x: 369, y: yBase + 0.5, str: values.price, width: 20 },
-    { x: 413, y: yBase + 0.5, str: values.netWeight, width: 20 },
-    { x: 456, y: yBase + 0.5, str: values.nature, width: 30 },
-    { x: 509, y: yBase + 0.5, str: values.treatment, width: 40 },
-    { x: 558, y: yBase + 0.5, str: values.nirms, width: 60 },
-    { x: 630, y: yBase + 0.5, str: 'RMS-GB-000021-001', width: 60 }
+    { x: 704, y: yBase + 0.2, str: 'SPS', width: 10 },
+    { x: 755, y: yBase + 0.2, str: values.countryOfOrigin, width: 15 },
+    { x: 249, y: yBase + 0.5, str: values.orderQty, width: 10 },
+    { x: 298, y: yBase + 0.5, str: values.grossWeight, width: 20 },
+    { x: 352, y: yBase + 0.5, str: values.price, width: 20 },
+    { x: 405, y: yBase + 0.5, str: values.netWeight, width: 20 },
+    { x: 458, y: yBase + 0.5, str: values.nature, width: 30 },
+    { x: 504, y: yBase + 0.5, str: values.treatment, width: 40 },
+    { x: 549, y: yBase + 0.5, str: values.nirms, width: 60 },
+    { x: 624, y: yBase + 0.5, str: 'RMS-GB-000021-001', width: 60 }
   ]
 }
 
