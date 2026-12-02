@@ -3,30 +3,28 @@
 This diagram is derived from the current `src/` implementation and shows the PLP service boundary, primary actors, and external systems.
 
 ```mermaid
-C4Context
-    title Trade Exports Packing List Parser - System Context
+flowchart LR
+    upstream["<b>Upstream Trade Exports Service</b><br/>Submits packing-list processing requests"]
+    ops["<b>Operations / Support Engineer</b><br/>Checks service health and connectivity"]
 
-    Person(upstream, "Upstream Trade Exports Service", "Submits packing-list processing requests")
-    Person(ops, "Operations / Support Engineer", "Checks service health and connectivity")
+    plp["<b>Packing List Parser Service (PLP)</b><br/>Parses packing-list documents, validates data,<br/>persists output, and emits processing status"]
 
-    System(plp, "Packing List Parser Service (PLP)", "Parses packing-list documents, validates data, persists output, and emits processing status")
+    ehcoBlob[("<b>EHCO Azure Blob Storage</b><br/>Stores source packing-list files")]
+    dynamics["<b>Dynamics 365</b><br/>Provides dispatch location mapping (REMOS)"]
+    s3[("<b>AWS S3</b><br/>Stores parsed output and cache data")]
+    serviceBus["<b>Azure Service Bus</b><br/>Receives PLP completion/status events"]
+    mdmApi["<b>MDM API via Azure APIM</b><br/>Provides ineligible items and ISO code reference data"]
+    tdsBlob[("<b>TDS Azure Blob Storage</b><br/>Receives files synchronized from S3")]
 
-    System_Ext(ehcoBlob, "EHCO Azure Blob Storage", "Stores source packing-list files")
-    System_Ext(dynamics, "Dynamics 365", "Provides dispatch location mapping (REMOS)")
-    System_Ext(s3, "AWS S3", "Stores parsed output and cache data")
-    System_Ext(serviceBus, "Azure Service Bus", "Receives PLP completion/status events")
-    System_Ext(mdmApi, "MDM API via Azure APIM", "Provides ineligible items and ISO code reference data")
-    System_Ext(tdsBlob, "TDS Azure Blob Storage", "Receives files synchronized from S3")
+    upstream -->|"POST /process-packing-list"| plp
+    ops -->|"Uses /health and /connectivity-check"| plp
 
-    Rel(upstream, plp, "POST /process-packing-list")
-    Rel(ops, plp, "Uses /health and /connectivity-check")
-
-    Rel(plp, ehcoBlob, "Downloads source document by blob URI")
-    Rel(plp, dynamics, "Gets dispatch location by EstablishmentId")
-    Rel(plp, s3, "Writes parsed JSON; reads/writes cache files")
-    Rel(plp, serviceBus, "Publishes processing result message")
-    Rel(plp, mdmApi, "Fetches reference data for sync/cache")
-    Rel(plp, tdsBlob, "Synchronizes files from S3 to TDS")
+    plp -->|"Downloads source document by blob URI"| ehcoBlob
+    plp -->|"Gets dispatch location by EstablishmentId"| dynamics
+    plp -->|"Writes parsed JSON; reads/writes cache files"| s3
+    plp -->|"Publishes processing result message"| serviceBus
+    plp -->|"Fetches reference data for sync/cache"| mdmApi
+    plp -->|"Synchronizes files from S3 to TDS"| tdsBlob
 ```
 
 ## Notes
