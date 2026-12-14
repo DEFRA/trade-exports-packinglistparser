@@ -115,10 +115,13 @@ without a listed-value check does not have a service-defined vocabulary.
 | Country of origin   | Each code must be present in the current ISO country-code list. Codes are case-insensitive and trimmed; multiple codes may be separated by commas or ampersands.                                                                                                                                                                                                                                                                                                                               |
 
 For NIRMS and country of origin, these values are validated only when country
-validation is enabled for the selected parser. Country codes come from
-available cached data when provided, otherwise from the service's static ISO
-list. Ineligibility treatment values come from the applicable static or
-cached rules; they are not a general allowed-value list.
+validation is enabled for the selected parser.
+
+In live environments, country ISO codes and ineligibility rules must come from
+MDM through the scheduled MDM-to-S3 and in-memory cache flow. Static JSON
+files are emergency fallback data only, used if MDM integration and cached
+data are unavailable. Ineligibility treatment values come from the applicable
+live or fallback rules; they are not a general allowed-value list.
 
 ### Commodity Code Examples
 
@@ -207,9 +210,10 @@ for the packing list:
    must be valid. `GB, FR` is checked as two codes; `GB FR` is treated as a
    single invalid code, and `GB,` fails because the second part is empty.
 
-The ISO country-code list comes from available cached data when provided; the
-service otherwise uses its static list. A non-text country value on a NIRMS
-line fails validity.
+The live ISO country-code list comes from MDM and is cached in S3 and memory.
+The service may use the static `data-iso-codes.json` file only as an emergency
+fallback if MDM-derived and cached data are unavailable. A non-text country
+value on a NIRMS line fails validity.
 
 ### Ineligible Goods
 
@@ -243,9 +247,11 @@ rule with no treatment restriction marks the line ineligible regardless of
 its treatment, provided there is no matching exception rule. The line's
 treatment is trimmed before comparisons.
 
-Ineligibility rules come from the service's static data by default. When MDM
-integration is enabled and cached rules are available, the cached rules are
-used instead.
+In live environments, ineligibility rules come from MDM and are synchronised
+to S3 and the in-memory cache for validation. The static
+`data-ineligible-items.json` file is not the live source of truth: it is an
+emergency fallback only, used when MDM integration and cached MDM-derived
+rules are unavailable.
 
 ## Stage 3: Validate the Packing List as a Whole
 

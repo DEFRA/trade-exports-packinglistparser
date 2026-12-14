@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="1010" viewBox="0 0 720 1010" role="img" aria-labelledby="title desc" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title id="title">Packing list validation overview</title>
+  <desc id="desc">A simplified process overview from parsed packing list to validation result. It shows empty line removal, product-line checks, list-wide validation, reporting, and cleanup. Country and ineligible-goods checks are performed when applicable.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#4A5568"/>
+    </marker>
+    <style>
+      .box { fill: #FFFFFF; stroke: #CBD5E0; stroke-width: 1.5; }
+      .stage { fill: #F3F4F6; stroke: #D1D5DB; }
+      .flow { fill: none; stroke: #4A5568; stroke-width: 1.5; marker-end: url(#arrow); }
+      text { fill: #1A202C; font-size: 16px; }
+      .heading { font-size: 15px; font-weight: 700; }
+      .process { font-size: 16px; font-weight: 600; }
+    </style>
+  </defs>
+  <rect width="720" height="1010" fill="#FFFFFF"/>
+
+  <text x="28" y="38" font-size="24" font-weight="700" style="font-size:24px">Packing list validation overview</text>
+  <line x1="28" y1="56" x2="692" y2="56" stroke="#E2E8F0"/>
+
+  <rect x="160" y="76" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="106" text-anchor="middle" class="process">Parsed packing list and product lines</text>
+  <path d="M360,126 V142" stroke="#4A5568" stroke-width="1.5"/>
+  <rect x="28" y="142" width="664" height="28" class="stage"/>
+  <text x="40" y="162" class="heading">STAGE 1: Remove empty product lines</text>
+  <path d="M360,170 V182" class="flow"/>
+  <rect x="160" y="184" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="214" text-anchor="middle" class="process">Remove empty product lines</text>
+  <path d="M360,234 V250" stroke="#4A5568" stroke-width="1.5"/>
+  <rect x="28" y="250" width="664" height="28" class="stage"/>
+  <text x="40" y="270" class="heading">STAGE 2: Validate product lines</text>
+  <path d="M360,278 V290" class="flow"/>
+  <rect x="160" y="292" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="322" text-anchor="middle" class="process">Check core product fields</text>
+  <path d="M360,342 V366" class="flow"/>
+  <rect x="160" y="368" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="398" text-anchor="middle" class="process">Check NIRMS and country, when applicable</text>
+  <path d="M360,418 V442" class="flow"/>
+  <rect x="160" y="444" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="474" text-anchor="middle" class="process">Assess ineligible goods, when applicable</text>
+  <path d="M360,494 V518" class="flow"/>
+  <rect x="160" y="520" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="550" text-anchor="middle" class="process">Record product-line failures</text>
+  <path d="M360,570 V586" stroke="#4A5568" stroke-width="1.5"/>
+  <rect x="28" y="586" width="664" height="28" class="stage"/>
+  <text x="40" y="606" class="heading">STAGE 3: Validate the packing list</text>
+  <path d="M360,614 V626" class="flow"/>
+  <rect x="160" y="628" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="658" text-anchor="middle" class="process">Combine line and packing-list checks</text>
+  <path d="M360,678 V694" stroke="#4A5568" stroke-width="1.5"/>
+  <rect x="28" y="694" width="664" height="28" class="stage"/>
+  <text x="40" y="714" class="heading">STAGE 4: Report results and clean invalid numbers</text>
+  <path d="M360,722 V734" class="flow"/>
+  <rect x="160" y="736" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="766" text-anchor="middle" class="process">Report result and failure reasons</text>
+  <path d="M360,786 V810" class="flow"/>
+  <rect x="160" y="812" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="842" text-anchor="middle" class="process">Clear invalid package counts and weights</text>
+  <path d="M360,862 V886" class="flow"/>
+  <rect x="160" y="888" width="400" height="50" rx="6" class="box"/>
+  <text x="360" y="918" text-anchor="middle" class="process">Return validation result</text>
+</svg>

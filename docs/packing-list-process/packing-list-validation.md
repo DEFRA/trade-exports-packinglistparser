@@ -1,6 +1,7 @@
 # Packing list validation
 
 [Open the SVG flowchart](./packing-list-validation.svg).
+[Open the simplified process overview](./packing-list-validation-overview.svg).
 
 ![Packing list validation flowchart](./packing-list-validation.svg)
 
@@ -170,8 +171,9 @@ flowchart TD
 - **Ineligible goods:** combine matching rules across all listed countries.
   Exceptions take precedence over standard rules. Treatment comparisons ignore
   case, and the line's treatment is trimmed before comparison.
-- **Reference data:** ISO codes use available cached data, otherwise the static
-  list. Ineligibility rules use static data unless MDM integration is enabled
-  and cached rules are available.
+- **Reference data:** in live environments, ISO country codes and ineligibility
+  rules are sourced from MDM and held in the in-memory and S3-backed caches.
+  Static JSON files are emergency fallback data only if MDM-derived and cached
+  data are unavailable.
 - **Results:** failures are collected, not used to stop validation at the first
   error. Invalid numbers are cleared only after their failures are recorded.

@@ -38,10 +38,9 @@ Orchestrated by [src/services/parser-service.js](../../src/services/parser-servi
 | 5    | Parser discovery        | [src/services/parsers/parser-factory.js](../../src/services/parsers/parser-factory.js) — `findParser()`                |
 | 6–7  | Extraction & validation | [src/services/parsers/parser-factory.js](../../src/services/parsers/parser-factory.js) — `generateParsedPackingList()` |
 
-See [parser-discovery-extraction-generic.md](./parser-discovery-extraction-generic.md)
-for the discovery algorithm, and
-[parser-discovery-extraction-detailed.md](./parser-discovery-extraction-detailed.md)
-for the per-file-type (Excel/CSV/PDF) breakdown with function-level pointers.
+See the current [parser model and validation flow](./parser-model-rules-flow.md)
+for the model-selection process, supported validation combinations, and RMS
+behavior.
 Validation rules (per field, per stage, and the ineligible-goods matching
 logic) are documented in [validation-rules.md](./validation-rules.md).
 
@@ -336,8 +335,9 @@ isIneligibleItem('CN', '0706', 'Raw') // rule: { commodity_code: '0706', type_of
 4. Exception rules use a `!` prefix (e.g. `!Raw`) to create an allow-list.
 5. Country of origin can be comma-separated (e.g. `BR,CN`) — each country is
    checked independently.
-6. Rule data is loaded from cache (S3/MDM) on startup, with a static JSON
-   fallback — ensure the cache is initialized before relying on it in tests.
+6. In live environments, rule data is sourced from MDM and loaded into the
+   in-memory and S3-backed caches. Static JSON is emergency fallback data only
+   — ensure the cache is initialized before relying on it in tests.
 
 ## Adding a New Retailer Parser
 

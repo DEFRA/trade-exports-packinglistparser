@@ -63,7 +63,7 @@ The implementation includes complete directories with working parsers:
 - `src/services/matchers/` - Retailer-specific matcher implementations
 - `src/services/model-headers/` - Retailer header definitions
 - `src/services/model-parsers.js` - Parser registry with all models registered
-- `src/services/parsers/no-match/` - No-match parsers (NOREMOS, NOREMOSCSV, NOREMOSPDF)
+- `src/services/parsers/no-match/` - No-match parser implementations. Excel and CSV use `NOREMOS` and `NOREMOSCSV` selector entries respectively; PDF uses `NOREMOSPDF.matches()` for its RMS scan and returns `NOREMOS` when none is found. All active no-RMS routes return `parserModel: NOREMOS`.
 
 #### Previously Not Included (Now Implemented)
 
@@ -400,7 +400,7 @@ See the [Developer Guide](DEVELOPER-GUIDE.md#error-handling-and-logging) for ful
 1. ✅ Migrated orchestration for steps 4-7
 2. ✅ Created model structure for parsers, matchers, and headers
 3. ✅ Implemented file conversion utilities (Excel, CSV, PDF)
-4. ✅ Implemented no-match parsers (NOREMOS, NOREMOSCSV, NOREMOSPDF)
+4. ✅ Implemented no-RMS routes: Excel selects `NOREMOS`, CSV selects `NOREMOSCSV`, and PDF uses `NOREMOSPDF.matches()` for detection before returning `NOREMOS`; all active routes return `parserModel: NOREMOS`
 5. ✅ Added multiple retailer parsers (ASDA, Tesco, B&M, Barton and Redman, Boots, Booker, Buffaload Logistics, CDS, Co-op, Fowler-Welch, Giovanni, Gousto, Iceland, Kepak, Mars, M&S, Nisa, Nutricia, Sainsbury's, Savers, TJ Morris, Turners, Warrens)
 6. ✅ Comprehensive test coverage for all components
 7. ✅ parser-factory.js fully operational with all parsers
