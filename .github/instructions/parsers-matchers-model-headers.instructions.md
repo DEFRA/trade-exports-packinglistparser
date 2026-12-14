@@ -10,7 +10,7 @@ applyTo: 'src/services/parsers/**,src/services/matchers/**,src/services/model-he
 The parser discovery flow follows four steps:
 
 1. **File type detection** (`parser-factory.js`) — determines Excel, CSV, or PDF.
-2. **REMOS validation** (`parsers/no-match/`) — checks for a valid `RMS-GB-XXXXXX-XXX` establishment number; returns `NOREMOS`, `NOREMOSCSV`, or `NOREMOSPDF` if absent.
+2. **REMOS validation** (`src/services/parsers/parsers.js`) — checks for a recognised establishment number before trying retailer models. Excel selects `NOREMOS` and CSV selects `NOREMOSCSV` when none is found; the PDF selector uses `NOREMOSPDF.matches()` for detection and returns `NOREMOS` when none is found. All active no-RMS routes call `noRemosParse()`, which returns `parserModel.NOREMOS`.
 3. **Retailer matcher selection** (`matchers/`) — matches establishment number patterns and validates header row structure; returns a specific parser model identifier (for example `ASDA3`, `TESCO2`, `BANDM1`).
 4. **Data extraction** (`parsers/`) — locates the header row, maps columns to standard fields, and processes rows into items.
 

@@ -79,7 +79,12 @@ PLP fetches two reference datasets from the MDM API on a scheduled basis (defaul
 - **Ineligible items** — a list of commodity codes and country-of-origin combinations that are prohibited. Retrieved via `GET <internalAPIMEndpoint><getIneligibleItemsEndpoint>` and cached in memory and in S3.
 - **ISO country codes** — used to validate country-of-origin values in packing-list rows. Retrieved via `GET <internalAPIMEndpoint><getIsoCodesEndpoint>` and cached in memory and in S3.
 
-Both datasets are fetched through Azure API Management using Defra tenant credentials. If MDM integration is disabled (`MDM_INTEGRATION_ENABLED=false`) the schedulers skip execution and the service falls back to the bundled static JSON data files.
+Both datasets are fetched through Azure API Management using Defra tenant
+credentials. In live environments, MDM is the source of truth. The S3-backed
+and in-memory copies are refreshed from MDM hourly. Static JSON data files are
+emergency fallback data only. If MDM integration is disabled
+(`MDM_INTEGRATION_ENABLED=false`) or live and cached data are unavailable, the
+service falls back to the bundled static JSON data files.
 
 **Relevant source:** `src/services/mdm-service.js` — `getIneligibleItems()`, `getIsoCodes()`; `src/services/cache/` — sync and scheduler modules
 

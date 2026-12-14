@@ -88,10 +88,8 @@ the file:
 4. **Result** — a specific parser (e.g. `ASDA3`, `TESCO3`), or an
    unrecognised-format outcome if no template matches.
 
-See [parser-discovery-extraction-generic.md](./parser-discovery-extraction-generic.md)
-for the full step-by-step algorithm, and
-[parser-discovery-extraction-detailed.md](./parser-discovery-extraction-detailed.md)
-for the per-file-type breakdown with implementation pointers.
+See the current [parser model and validation flow](./parser-model-rules-flow.md)
+for field sources, model-specific validation coverage, and the RMS behavior.
 
 ## Validation Rules
 

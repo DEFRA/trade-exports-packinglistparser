@@ -2,28 +2,32 @@
 
 This directory contains parser and matcher implementations for different retailer packing list formats.
 
-## Structure
+## Parser selection and result generation
 
-The parser discovery process (Step 5) follows this pattern:
+`parser-factory.js` coordinates parser selection, extraction, validation, and
+cleanup through two functions:
 
-1. **File Type Detection** (`parser-factory.js`)
-   - Determines if file is Excel, CSV, or PDF
-2. **REMOS Validation** (`no-match/` parsers)
+1. **`findParser()`** detects Excel, CSV, or PDF from the filename and delegates
+   to the corresponding selector in `parsers.js`.
+   - Excel and CSV use format-specific RMS checks, then try their registered
+     matchers. A matcher must recognize both the model's establishment-number
+     pattern and document structure.
+   - PDF uses `NOREMOSPDF.matches()` for its PDF-specific RMS check, then tries
+     the registered PDF matchers.
+   - If no RMS is found, the selector returns a no-RMS parser. The CSV selector
+     uses the `NOREMOSCSV` entry; the PDF selector uses `NOREMOS`. All active
+     no-RMS parsers call `noRemosParse()` and emit `parserModel: NOREMOS`.
+     `NOREMOSPDF` is used for PDF RMS detection, not as the selected fallback.
+   - If no model matches, `findParser()` uses the unrecognised parser, which
+     emits `parserModel: NOMATCH`.
+2. **`generateParsedPackingList()`** runs the selected parser's `parse()`
+   function, removes empty items, creates item failure messages, runs business
+   validation, sets the business-check result, cleans invalid item data, and
+   attaches the dispatch-location number.
 
-   - Checks for valid RMS-GB-XXXXXX-XXX establishment numbers
-   - Returns NOREMOS/NOREMOSCSV/NOREMOSPDF if not found
-
-3. **Retailer Matcher Selection** (`matchers/`)
-
-   - Matches establishment number patterns
-   - Validates header row structure
-   - Returns specific parser (e.g., ASDA3, TESCO2, TESCO3, BANDM1, FOWLERWELCH2, TURNERS1)
-
-4. **Data Extraction** (`parsers/`)
-   - Extracts establishment numbers via regex
-   - Locates header row using rowFinder
-   - Maps columns to standard fields
-   - Processes rows to extract items
+Retailer-specific field extraction is handled by the selected parser in
+`parsers/`; its matcher and header definitions are registered in
+`model-parsers.js` and `model-headers/`.
 
 ## Adding New Models
 
@@ -281,5 +285,5 @@ These tests verify the full parser discovery flow including:
 ## See Also
 
 - [Packing List Process Documentation](../../../docs/packing-list-process/README.md)
-- [Parser Discovery Extraction Detailed](../../../docs/packing-list-process/parser-discovery-extraction-detailed.md)
-- [Generic Parser Discovery and Extraction Flow](../../../docs/packing-list-process/parser-discovery-extraction-generic.md)
+- [Parser Model and Validation Flow](../../../docs/packing-list-process/parser-model-rules-flow.md)
+- [Validation Rules](../../../docs/packing-list-process/validation-rules.md)

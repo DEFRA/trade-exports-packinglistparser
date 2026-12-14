@@ -8,6 +8,10 @@ The ISO codes cache is loaded on server startup from S3 and stored in memory. Th
 
 The system also supports automated hourly synchronization from MDM to S3, ensuring the cache stays up-to-date with the latest country ISO code data.
 
+In live environments, MDM is the source of the country ISO-code data. The
+S3-backed and in-memory caches are copies of that live MDM data. The static
+`data-iso-codes.json` file is emergency fallback data only.
+
 ## Configuration Values
 
 The following environment variables control the ISO codes cache behavior:

@@ -15,12 +15,12 @@ specific audiences.
 - **[validation-rules.md](./validation-rules.md)** — full per-field and
   per-stage rules, checked/unchecked coverage, model-specific settings,
   treatment examples and failure-message reference.
+- **[packing-list-checks.md](./packing-list-checks.md)** — concise, non-technical
+  end-user guide to packing-list checks and outcomes.
 - **[packing-list-validation.md](./packing-list-validation.md)** — flowchart of
   all four validation stages, including pass/fail results and number cleanup.
 - **[packing-list-validation.svg](./packing-list-validation.svg)** — standalone
   SVG version of the validation flowchart.
-- **[parser-discovery-extraction-generic.md](./parser-discovery-extraction-generic.md)** —
-  generic parser discovery algorithm (moved, unchanged).
-- **[parser-discovery-extraction-detailed.md](./parser-discovery-extraction-detailed.md)** —
-  parser discovery/extraction broken out per file type, with code pointers
-  (moved, unchanged).
+- **[parser-model-rules-flow.md](./parser-model-rules-flow.md)** — product-owner
+  and end-user view of parser model selection, field sources, RMS behavior, and
+  validation rules.

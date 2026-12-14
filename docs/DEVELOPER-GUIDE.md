@@ -215,7 +215,8 @@ The parser discovery process (Step 5) follows this pattern:
 2. **REMOS Validation** (`no-match/` parsers)
 
    - Checks for valid RMS-GB-XXXXXX-XXX establishment numbers
-   - Returns NOREMOS/NOREMOSCSV/NOREMOSPDF if not found
+   - Excel selects `NOREMOS` and CSV selects `NOREMOSCSV` if no RMS is found. PDF uses `NOREMOSPDF.matches()` for detection and returns `NOREMOS` if none is found.
+   - All active no-RMS routes call `noRemosParse()` and return `parserModel: NOREMOS`.
 
 3. **Retailer Matcher Selection** (`matchers/`)
 

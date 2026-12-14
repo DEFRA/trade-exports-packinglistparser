@@ -8,6 +8,10 @@ The ineligible items cache is loaded on server startup from S3 and stored in mem
 
 The system also supports automated hourly synchronization from MDM to S3, ensuring the cache stays up-to-date with the latest master data.
 
+In live environments, MDM is the source of the ineligible-items data. The
+S3-backed and in-memory caches are copies of that live MDM data. The static
+`data-ineligible-items.json` file is emergency fallback data only.
+
 ## Configuration Values
 
 The following environment variables control the ineligible items cache behavior:
