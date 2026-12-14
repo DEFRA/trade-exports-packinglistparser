@@ -68,11 +68,11 @@ flowchart TD
 
 ### Initial file and RMS checks
 
-| File type | Preparation and RMS check | Missing-RMS selector and result |
-| --- | --- | --- |
-| Excel | Sanitise the sheet data, then scan it for a recognised GB RMS. | The selector uses `NOREMOS`; the result is `NOREMOS`. |
-| CSV | Sanitise the row data, then use a CSV-specific RMS check. | The selector uses `NOREMOSCSV`; the result is `NOREMOS`. |
-| PDF | Pass the content through unchanged, then use `NOREMOSPDF.matches()` to scan it. | The selector uses `NOREMOS`; the result is `NOREMOS`. |
+| File type | Preparation and RMS check                                                       | Missing-RMS selector and result                          |
+| --------- | ------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Excel     | Sanitise the sheet data, then scan it for a recognised GB RMS.                  | The selector uses `NOREMOS`; the result is `NOREMOS`.    |
+| CSV       | Sanitise the row data, then use a CSV-specific RMS check.                       | The selector uses `NOREMOSCSV`; the result is `NOREMOS`. |
+| PDF       | Pass the content through unchanged, then use `NOREMOSPDF.matches()` to scan it. | The selector uses `NOREMOS`; the result is `NOREMOS`.    |
 
 RMS recognition includes format-specific exceptions. If no RMS is found, the
 selected parser calls `noRemosParse()` and produces `parserModel: NOREMOS`.
@@ -81,13 +81,13 @@ An unsupported file type or a file with no matching retailer model produces
 
 ### Core product-line checks
 
-| Check | Rule |
-| --- | --- |
-| Identifier | A commodity code **or both** nature of products and treatment must be present. |
-| Description | Required; `null`, `undefined`, and `''` count as missing. Whitespace-only text is not treated as missing. |
-| Packages and net weight | Both are required and must convert to non-negative numbers. Zero and decimal values are accepted. |
-| Commodity-code format | If supplied, removing whitespace must leave no non-digit characters. A whitespace-only value passes this format check. No length or catalogue check is performed. |
-| Net-weight unit | Must contain `kg`, `kgs`, `kilo`, `kilos`, `kilogram`, or `kilograms`, ignoring case. |
+| Check                   | Rule                                                                                                                                                              |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Identifier              | A commodity code **or both** nature of products and treatment must be present.                                                                                    |
+| Description             | Required; `null`, `undefined`, and `''` count as missing. Whitespace-only text is not treated as missing.                                                         |
+| Packages and net weight | Both are required and must convert to non-negative numbers. Zero and decimal values are accepted.                                                                 |
+| Commodity-code format   | If supplied, removing whitespace must leave no non-digit characters. A whitespace-only value passes this format check. No length or catalogue check is performed. |
+| Net-weight unit         | Must contain `kg`, `kgs`, `kilo`, `kilos`, `kilogram`, or `kilograms`, ignoring case.                                                                             |
 
 ### Reading the flow
 
@@ -108,21 +108,22 @@ An unsupported file type or a file with no matching retailer model produces
 - Missing RMS and unsupported template outcomes continue through list-level
   validation with no extracted product lines; they do not represent a
   successful parse.
+
 ## Where values come from
 
 The parser maps retailer-specific layouts into a shared item shape. Excel and
 CSV fields are mapped from model-specific column headings. PDF fields are
 extracted from model-specific header patterns and page coordinates.
 
-| Output information | Typical source and use |
-| --- | --- |
-| `registration_approval_number` and `establishment_numbers` | RMS text found using the selected model's rules. The primary value and the collected list are model-specific; do not assume every model captures every RMS occurrence. |
-| `description`, `commodity_code`, `number_of_packages`, `total_net_weight_kg` | Model-mapped row columns or PDF page regions. These are the common product-line values used by core checks. |
-| `nature_of_products`, `type_of_treatment` | Optional model-mapped row values; some models can also apply a document-level value to product lines. Nature and treatment provide an alternative identifier when no commodity code is present. |
-| `nirms` | Optional row value, document-level statement, or model-specific sheet handling. Exact extraction varies by model. |
-| `country_of_origin` | Optional row value. Some models can map an exempt-country field as an alternative source. |
-| `total_net_weight_unit` | Row value or, for models configured to do so, a unit found in the net-weight heading. |
-| `row_location` | Source row and optional sheet name, or PDF page and row; used to identify affected lines in validation failures. |
+| Output information                                                           | Typical source and use                                                                                                                                                                          |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `registration_approval_number` and `establishment_numbers`                   | RMS text found using the selected model's rules. The primary value and the collected list are model-specific; do not assume every model captures every RMS occurrence.                          |
+| `description`, `commodity_code`, `number_of_packages`, `total_net_weight_kg` | Model-mapped row columns or PDF page regions. These are the common product-line values used by core checks.                                                                                     |
+| `nature_of_products`, `type_of_treatment`                                    | Optional model-mapped row values; some models can also apply a document-level value to product lines. Nature and treatment provide an alternative identifier when no commodity code is present. |
+| `nirms`                                                                      | Optional row value, document-level statement, or model-specific sheet handling. Exact extraction varies by model.                                                                               |
+| `country_of_origin`                                                          | Optional row value. Some models can map an exempt-country field as an alternative source.                                                                                                       |
+| `total_net_weight_unit`                                                      | Row value or, for models configured to do so, a unit found in the net-weight heading.                                                                                                           |
+| `row_location`                                                               | Source row and optional sheet name, or PDF page and row; used to identify affected lines in validation failures.                                                                                |
 
 These are possible sources, not a promise that every model supplies every
 optional field. Model configuration determines which columns, blanket values,
@@ -137,11 +138,11 @@ not inferred from the presence of a country or NIRMS column.
 The currently configured coverage is grouped below; the full per-model table
 and exact rule limits are in [validation rules](./validation-rules.md#model-specific-check-coverage).
 
-| File type | Models with country/NIRMS validation enabled | Models without that validation |
-| --- | --- | --- |
-| Excel | ASDA3, BANDM1, BARTONREDMAN1, BOOKER2, BUFFALOAD1, BURBANK1, CDS2, CDS3, COOP1, FOWLERWELCH2, GIOVANNI1, GOUSTO1, KEPAK1, MANFREIGHT1, MANFREIGHT2, MARS1, NISA1, NISA2, NUTRICIA3, SAINSBURYS1, SAVERS1, TESCO2, TESCO3, TJMORRIS2, TURNERS1, WARRENS2 | BOOTS1, FOWLERWELCH1, GIOVANNI2 |
-| CSV | ASDA4, ICELAND2, SAVERS2 | None |
-| PDF | GIOVANNI3, GREGGS1, MANDS1 | None |
+| File type | Models with country/NIRMS validation enabled                                                                                                                                                                                                            | Models without that validation  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| Excel     | ASDA3, BANDM1, BARTONREDMAN1, BOOKER2, BUFFALOAD1, BURBANK1, CDS2, CDS3, COOP1, FOWLERWELCH2, GIOVANNI1, GOUSTO1, KEPAK1, MANFREIGHT1, MANFREIGHT2, MARS1, NISA1, NISA2, NUTRICIA3, SAINSBURYS1, SAVERS1, TESCO2, TESCO3, TJMORRIS2, TURNERS1, WARRENS2 | BOOTS1, FOWLERWELCH1, GIOVANNI2 |
+| CSV       | ASDA4, ICELAND2, SAVERS2                                                                                                                                                                                                                                | None                            |
+| PDF       | GIOVANNI3, GREGGS1, MANDS1                                                                                                                                                                                                                              | None                            |
 
 When enabled, NIRMS designation checks apply to every retained line, country
 checks apply to NIRMS lines, and ineligibility rules require valid country

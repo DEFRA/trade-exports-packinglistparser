@@ -36,18 +36,18 @@ For presence checks, `null`, `undefined` and an empty string are empty. A value 
 
 ## 2.0 Run basic validation checks
 
-| Field | What must pass | What the check does not verify |
-| --- | --- | --- |
-| Registration | A registration approval number must be present and the parser must not report a missing-RMS result. | Whether the RMS number is correct or in an official register. |
-| Dispatch location | No more than one establishment number may be listed. | Whether the declared dispatch location is correct. |
-| Product rows | At least one product row must remain. | Whether every product in the document was extracted. |
-| Product identifier | The row needs a commodity code, or both nature and treatment. | Whether the identifier describes the actual goods. |
-| Commodity (CN) code | If supplied, remove whitespace and check that the result contains digits only. It fails even if nature and treatment are also supplied. | Code length, catalogue existence or consistency with the description. |
-| Nature and treatment | Both are required only if no commodity code is supplied. | Whether the values are recognised or treatment occurred. |
-| Product description | A value must be present. | Whether it is meaningful or accurate. |
-| Number of packages | The value must be present and convert to a non-negative number. Zero and decimals are accepted. | Whole-number status or agreement with document totals. |
-| Total net weight | The value must be present and convert to a non-negative number. Zero and decimals are accepted. | Whether the weight is plausible or agrees with totals. |
-| Net-weight unit | Text must contain `kg`, `kgs`, `kilo`, `kilos`, `kilogram` or `kilograms`, ignoring case. | Exact unit name or whether it is the correct unit. |
+| Field                | What must pass                                                                                                                          | What the check does not verify                                        |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Registration         | A registration approval number must be present and the parser must not report a missing-RMS result.                                     | Whether the RMS number is correct or in an official register.         |
+| Dispatch location    | No more than one establishment number may be listed.                                                                                    | Whether the declared dispatch location is correct.                    |
+| Product rows         | At least one product row must remain.                                                                                                   | Whether every product in the document was extracted.                  |
+| Product identifier   | The row needs a commodity code, or both nature and treatment.                                                                           | Whether the identifier describes the actual goods.                    |
+| Commodity (CN) code  | If supplied, remove whitespace and check that the result contains digits only. It fails even if nature and treatment are also supplied. | Code length, catalogue existence or consistency with the description. |
+| Nature and treatment | Both are required only if no commodity code is supplied.                                                                                | Whether the values are recognised or treatment occurred.              |
+| Product description  | A value must be present.                                                                                                                | Whether it is meaningful or accurate.                                 |
+| Number of packages   | The value must be present and convert to a non-negative number. Zero and decimals are accepted.                                         | Whole-number status or agreement with document totals.                |
+| Total net weight     | The value must be present and convert to a non-negative number. Zero and decimals are accepted.                                         | Whether the weight is plausible or agrees with totals.                |
+| Net-weight unit      | Text must contain `kg`, `kgs`, `kilo`, `kilos`, `kilogram` or `kilograms`, ignoring case.                                               | Exact unit name or whether it is the correct unit.                    |
 
 ### Extra checks on some layouts: NIRMS and country of origin
 
@@ -85,7 +85,7 @@ The service compares the country, commodity-code prefix and treatment with the r
 
 ### How treatment affects the decision
 
-Treatment is trimmed and compared ignoring case, but spelling and synonyms are not corrected. ` chilled ` matches `Chilled`; `Chiled` does not.
+Treatment is trimmed and compared ignoring case, but spelling and synonyms are not corrected. `chilled` matches `Chilled`; `Chiled` does not.
 
 Exception rules begin with `!` and take precedence over standard rules. The goods are allowed only if treatment matches the text after `!` in a matching exception.
 
