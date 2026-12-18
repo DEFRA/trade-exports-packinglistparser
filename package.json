@@ -5,7 +5,7 @@
   "main": "src/index.js",
   "type": "module",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.1"
   },
   "scripts": {
     "dev": "NODE_ENV=development npm run server:watch",
@@ -80,7 +80,6 @@
     "fast-xml-parser": "^5.12.0",
     "flatted": "3.4.2",
     "@azure/msal-node": "7.1.0",
-    "minimatch": "11.0.1",
     "joi": "18.3.1"
   }
 }
