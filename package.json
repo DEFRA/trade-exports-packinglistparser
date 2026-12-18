@@ -5,11 +5,11 @@
   "main": "src/index.js",
   "type": "module",
   "engines": {
-    "node": ">=26.13.1"
+    "node": ">=26.15.1"
   },
   "scripts": {
-    "dev": "NODE_ENV=development npm run server:watch",
-    "dev:debug": "NODE_ENV=development npm run server:debug",
+    "dev": "cross-env NODE_ENV=development npm run server:watch",
+    "dev:debug": "cross-env NODE_ENV=development npm run server:debug",
     "docker:dev": "npm run dev",
     "format": "prettier --write \"**/*.{cjs,js,json,md}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,json,md}\"",
@@ -18,8 +18,8 @@
     "lint": "eslint --cache --cache-strategy content \"**/*.{cjs,js}\"",
     "lint:fix": "npm run lint -- --fix",
     "postinstall": "npm run setup:husky",
-    "server:debug": "nodemon --inspect-brk=0.0.0.0 --ext js,json --legacy-watch ./src",
-    "server:watch": "nodemon --inspect=0.0.0.0 --ext js,json --legacy-watch ./src",
+    "server:debug": "nodemon --inspect-brk=127.0.0.1 --ext js,json --legacy-watch ./src",
+    "server:watch": "nodemon --inspect=127.0.0.1 --ext js,json --legacy-watch ./src",
     "setup:husky": "node -e \"try { (await import('husky')).default() } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e }\" --input-type module",
     "start": "NODE_ENV=production node --use-strict .",
     "test": "cross-env TZ=UTC vitest run --coverage",
@@ -50,7 +50,7 @@
     "hapi-pino": "13.0.0",
     "hapi-pulse": "4.0.0",
     "https-proxy-agent": "7.0.6",
-    "joi": "18.3.1",
+    "joi": "18.3.2",
     "mongo-locks": "3.0.2",
     "mongodb": "7.10.0",
     "node-cron": "4.2.1",
@@ -80,7 +80,7 @@
     "fast-xml-parser": "^5.12.0",
     "flatted": "3.4.2",
     "@azure/msal-node": "7.1.0",
-    "minimatch": "11.0.1",
-    "joi": "18.3.1"
+    "minimatch": "11.0.18",
+    "joi": "18.3.2"
   }
 }
