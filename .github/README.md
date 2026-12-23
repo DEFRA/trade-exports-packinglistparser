@@ -49,12 +49,23 @@ A reference template for configuring [Dependabot](https://docs.github.com/en/cod
 
 Custom agent definitions (`.agent.md`) that provide specialist personas with tailored tool sets and instructions. Agents are invoked as subagents or selected directly from the GitHub Copilot Chat UI.
 
-| File                           | Purpose                                                                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `code-reviewer.agent.md`       | Systematic code review against Defra quality criteria — checks correctness, security, test coverage, naming conventions, and coding standards |
-| `defra-app-developer.agent.md` | Senior application developer persona — builds Defra-compliant Node.js/Hapi applications following GDS, CDP, and OWASP standards               |
+| File                               | Purpose                                                                                                                                       |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `code-reviewer.agent.md`           | Systematic code review against Defra quality criteria — checks correctness, security, test coverage, naming conventions, and coding standards |
+| `confluence-page-updater.agent.md` | Updates an existing Confluence Cloud page with user-approved content using the REST API                                                       |
+| `defra-app-developer.agent.md`     | Senior application developer persona — builds Defra-compliant Node.js/Hapi applications following GDS, CDP, and OWASP standards               |
 
 **When to add here**: Create a new `.agent.md` for any specialist workflow that needs a distinct persona, a restricted tool set, or context isolation from the main agent.
+
+To use **Confluence Page Updater**, select it in Copilot Chat and provide the page, exact title and requested change. The agent previews changes and asks for confirmation before publishing.
+
+#### Azure Key Vault credentials
+
+Sign in with `az login` in the same environment as the agent and grant that identity permission to read the two secrets from the vault. The [updater](tools/confluence-update-page.js) uses Azure CLI authentication and reads the Confluence account email and API token directly into its own process. It defaults to secret names `CONFLUENCEEMAIL` and `CONFLUENCEAPITOKEN`; use `--email-secret` and `--token-secret` to override them. The vault is selected with `--vault-name`, for example `confluencevault`. Never put secret values in chat, arguments or files.
+
+The Confluence account needs permission to view and edit the page; scoped tokens also need Confluence page read and write scopes and the site's Cloud ID. See [Atlassian's API token guidance](https://support.atlassian.com/atlassian-account/docs/manage-api-tokens-for-your-atlassian-account/). The Azure identity needs Key Vault **secret get** permission, not just permission to list secrets. Use a trusted machine and least-privilege access: credentials in process memory can be exposed to privileged processes or debugging tools.
+
+The agent uses `read` mode to obtain the existing storage body, then `apply` mode with the approved content file and the previewed version. The helper rechecks page identity and version before writing. It verifies the returned storage body exactly; Confluence markup normalisation can therefore result in an **unverified** outcome even after a successful update. Inspect the page rather than retrying blindly.
 
 ---
 

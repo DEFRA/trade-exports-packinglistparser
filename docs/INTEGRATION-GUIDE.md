@@ -59,7 +59,7 @@ For detailed information about the complete packing list processing workflow, se
 
 The implementation includes complete directories with working parsers:
 
-- `src/services/parsers/` - Retailer-specific parser implementations (ASDA, B&M, Barton and Redman, Booker, Boots, Buffaload Logistics, CDS, Co-op, Fowler-Welch, Giovanni, Gousto, Iceland, Kepak, Mars, M&S, Nisa, Nutricia, Sainsbury's, Savers, Tesco, TJ Morris, Turners, Warrens)
+- `src/services/parsers/` - Retailer-specific parser implementations (ASDA, B&M, Barton and Redman, Booker, Boots, Buffaload Logistics, Burbank, CDS, Co-op, Fowler-Welch, Giovanni, Gousto, Greggs, Iceland, Kepak, M&S, Manfreight, Mars, Nisa, Nutricia, Sainsbury's, Savers, Tesco, TJ Morris, Turners, Warrens)
 - `src/services/matchers/` - Retailer-specific matcher implementations
 - `src/services/model-headers/` - Retailer header definitions
 - `src/services/model-parsers.js` - Parser registry with all models registered
@@ -401,7 +401,7 @@ See the [Developer Guide](DEVELOPER-GUIDE.md#error-handling-and-logging) for ful
 2. ✅ Created model structure for parsers, matchers, and headers
 3. ✅ Implemented file conversion utilities (Excel, CSV, PDF)
 4. ✅ Implemented no-RMS routes: Excel selects `NOREMOS`, CSV selects `NOREMOSCSV`, and PDF uses `NOREMOSPDF.matches()` for detection before returning `NOREMOS`; all active routes return `parserModel: NOREMOS`
-5. ✅ Added multiple retailer parsers (ASDA, Tesco, B&M, Barton and Redman, Boots, Booker, Buffaload Logistics, CDS, Co-op, Fowler-Welch, Giovanni, Gousto, Iceland, Kepak, Mars, M&S, Nisa, Nutricia, Sainsbury's, Savers, TJ Morris, Turners, Warrens)
+5. ✅ Added multiple retailer parsers (ASDA, Tesco, B&M, Barton and Redman, Boots, Booker, Buffaload Logistics, Burbank, CDS, Co-op, Fowler-Welch, Giovanni, Gousto, Greggs, Iceland, Kepak, Manfreight, Mars, M&S, Nisa, Nutricia, Sainsbury's, Savers, TJ Morris, Turners, Warrens)
 6. ✅ Comprehensive test coverage for all components
 7. ✅ parser-factory.js fully operational with all parsers
 

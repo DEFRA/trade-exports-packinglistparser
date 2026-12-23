@@ -213,17 +213,20 @@ import matcherResult from '../../matcher-result.js'
 
 ## Integration with Parser Factory
 
-New parsers are registered in `src/services/model-parsers.js` (not by editing `parser-factory.js` directly). Add your matcher and parser to the appropriate array:
+New parsers are registered in `src/services/model-parsers.js` (not by editing `parser-factory.js` directly). Add your matcher and parser to the appropriate registry object:
 
 ```javascript
 // src/services/model-parsers.js
 import { matches as matchesRetailer1 } from './matchers/retailer-name/model1.js'
 import { parse as parseRetailer1 } from './parsers/retailer-name/model1.js'
 
-export const parsersExcel = [
-  // ... existing parsers ...
-  { matches: matchesRetailer1, parse: parseRetailer1 }
-]
+const parsersExcel = {
+  // ... existing models ...
+  RETAILER1: {
+    matches: matchesRetailer1,
+    parse: parseRetailer1
+  }
+}
 ```
 
 The `getExcelParser` / `getCsvParser` / `getPdfNonAiParser` selectors in `parsers.js` iterate this registry automatically — no changes to `parser-factory.js` or `parsers.js` are needed.

@@ -1,5 +1,5 @@
 ---
-description: 'Generate all code and support files required to add a new coordinate-based PDF parser model for a trader/exporter, including matcher, parser, model header, registration, and tests, following DEFRA PLP conventions. Use Giovanni3 (src/services/parsers/giovanni/model3.js) as the canonical example.'
+description: 'Generate all code and support files required to add a new coordinate-based PDF parser model for a trader/exporter, including matcher, parser, model header, registration, and tests, following DEFRA PLP conventions.'
 agent: agent
 tools: ['search/codebase', 'edit/editFiles', 'search']
 ---
@@ -10,44 +10,46 @@ tools: ['search/codebase', 'edit/editFiles', 'search']
 
 ## Task Specification
 
-The primary task is to generate a new set of files that will allow a **PDF** packing list to be parsed into a standard format and processed for a new trader/exporter. PDF parsers in this codebase are **coordinate-based** (non-AI): they locate text items by their `x`/`y` pixel positions rather than reading raw text streams. Giovanni3 (`src/services/parsers/giovanni/model3.js`) is the canonical reference for all structural and implementation patterns.
+The primary task is to generate a new set of files that will allow a **PDF** packing list to be parsed into a standard format and processed for a new trader/exporter. PDF parsers in this codebase are **coordinate-based** (non-AI): they locate text items by their `x`/`y` positions rather than reading raw text streams. Use the Giovanni3, MANDS1 and GREGGS1 parsers as examples; choose the patterns supported by the new PDF's layout rather than copying one model's assumptions.
 
-**User must provide:**
+**Gather from the user or representative, sanitised PDFs:**
 
-- The establishment number regex and its bounding box coordinates (`x1`, `x2`, `y1`, `y2`)
-- For each mandatory column header: the matching regex, approximate `x1`/`x2` pixel bounds, and a stable header-text regex for boundary discovery
-- For each optional column header (e.g. `country_of_origin`, `nirms`): the matching regex and `x1`/`x2` pixel bounds
-- The header row Y-range (`minHeadersY`, `maxHeadersY`) that separates the header region from the data rows
-- Whether the model uses anchor columns (columns whose detected position constrains adjacent columns but are not themselves extracted — like `country_of_origin` and `gross_weight` in Giovanni3)
-- Whether blanket NIRMS, blanket `type_of_treatment`, or any other blanket values need to be resolved from the page (outside the row-level data table)
+- The establishment number pattern, field mappings and expected output
+- Representative PDFs covering relevant page layouts and variants; inspect extracted header and data coordinates, including neighbouring columns
+- Stable header-text regexes for required and optional columns (e.g. `country_of_origin`, `nirms`)
+- The header and data-row locations, page and footer markers, and whether headers repeat on subsequent pages
+- Whether any columns need header-relative adjustments, anchor columns, or other layout-specific boundaries to avoid missing values or capturing adjacent columns
+- Whether blanket NIRMS, blanket `type_of_treatment`, or any other blanket values need to be resolved from outside the row-level data table
+- Coordinates or additional examples when the PDFs do not provide enough evidence to establish reliable boundaries
 
 **Constraints:**
 
 - A matcher must be created to determine if a PDF file matches the model (see `src/services/matchers/giovanni/model3.js` for example)
 - A parser must be created to extract structured row data from the PDF (see `src/services/parsers/giovanni/model3.js` for example)
 - Both matcher and parser must use `pdfHelper.extractPdf` from `src/utilities/pdf-helper.js` to obtain the page content array; each item has `str`, `x`, `y`, `width`, and `height` properties
-- The matcher must validate the establishment number using coordinate filtering (`item.x >= x1 && item.x <= x2 && item.y >= y1 && item.y <= y2`) before testing the regex, following the Giovanni3 matcher pattern
-- The parser must use `mapPdfDynamicHeaderParser` and `discoverHeaderBoundaries` from `src/services/parser-map-pdf.js` for column boundary discovery, following the Giovanni3 parser pattern
-- `CORE_HEADERS` must list only the columns that are directly extracted row-by-row; anchor or constraint columns go into `ANCHOR_HEADERS`
-- `EDGE_PADDING` must be applied to widen the leftmost and rightmost discovered column bounds
-- If optional columns (`country_of_origin`, `nirms`) may be absent from some PDFs, the parser must silently skip them rather than fail
-- If a blanket value needs to be resolved from page content (e.g. `blanketNirmsValue`, `blanketTreatmentTypeValue`), add the configuration to the model header and resolve it in the parser using coordinate filtering before row extraction
+- The matcher must validate the establishment number using the model regex; restrict the search to a coordinate region when needed to distinguish it from other page content
+- Use `discoverHeaderBoundaries` to discover required column boundaries from header text and `mapPdfDynamicHeaderParser` to extract rows; use `deriveBoundaryFromRegex` for optional headers as appropriate
+- Use header-relative offsets only where representative extracted data demonstrates a misalignment. Do not copy offsets from another model; the shared discovery helper does not apply `x1Offset` or `x2Offset`, so the parser must apply any model-specific adjustments explicitly
+- Use anchor columns and midpoint expansion or edge padding only where the layout requires them; verify they do not capture neighbouring columns
+- If optional columns (`country_of_origin`, `nirms`) may be absent, handle their absence without rejecting the model and retain the expected missing-value behaviour
+- If a blanket value needs to be resolved from page content (e.g. `blanketNirmsValue`, `blanketTreatmentTypeValue`), configure it according to the existing shared PDF mapping behaviour
 - Model header entry must be added as a `pdf{Trader}Headers` named export in `src/services/model-headers/{trader}.js` and spread into `src/services/model-headers-pdf.js`
 - Register the new matcher/parser under the `parsersPdfNonAi` section of `src/services/model-parsers.js`
 
 ## Instructions
 
 1. Prompt the user for:
-   - Establishment number regex and bounding box coordinates
-   - Column headers with their regexes and approximate pixel bounds
-   - Header row Y-range (`minHeadersY`, `maxHeadersY`)
-   - Optional columns and their bounds (if any)
-   - Blanket value configurations (if any)
-   - Whether anchor columns are needed to prevent adjacent-column bleed
-2. Search the codebase for the Giovanni3 examples before generating any files:
+   - Representative, sanitised PDFs, establishment number pattern and expected field mappings
+   - Optional columns and blanket values, including their expected behaviour when absent
+   - Any missing layout or boundary information that cannot be established from the samples
+2. Inspect extracted PDF coordinates and search the codebase for relevant examples before generating any files:
    - `src/services/matchers/giovanni/model3.js`
    - `src/services/parsers/giovanni/model3.js`
    - `src/services/model-headers/giovanni.js` (the `pdfGiovanniHeaders` export)
+   - `src/services/parsers/mands/model1.js`
+   - `src/services/parsers/greggs/model1.js`
+   - `src/services/model-headers/greggs.js`
+   - `src/services/parser-map-pdf.js`
    - `src/services/model-headers-pdf.js`
 3. Generate the following files:
 
@@ -69,85 +71,73 @@ The primary task is to generate a new set of files that will allow a **PDF** pac
 
 ## Model Header Structure (PDF-specific)
 
-PDF model headers differ from Excel/CSV: instead of column-name regexes, each field carries pixel coordinate bounds used for boundary discovery. Use the `GIOVANNI3` entry in `src/services/model-headers/giovanni.js` as the reference shape:
+PDF models use header-text regexes to discover column coordinates. Add fixed coordinates, header-relative offsets or Y bounds only when justified by the PDF layout. The following illustrates a header-based model; exact fields depend on the document:
 
 ```js
 const pdf{Trader}Headers = {
   {MODEL_KEY}: {
     establishmentNumber: {
-      regex: /…/,
-      x1: <number>,  // left bound of establishment number region
-      x2: <number>,  // right bound
-      y1: <number>,  // top bound
-      y2: <number>   // bottom bound
+      regex: /…/
     },
     headers: {
-      description:           { x: /…/, x1: <n>, x2: <n>, regex: /…/ },
-      commodity_code:        { x: /…/, x1: <n>, x2: <n>, regex: /…/ },
-      number_of_packages:    { x: /…/, x1: <n>, x2: <n>, regex: /…/ },
-      total_net_weight_kg:   { x: /…/, x1: <n>, x2: <n>, regex: /…/ },
-      // Include type_of_treatment if present in the PDF, with minHeadersY/maxHeadersY
+      description:         { regex: /…/ },
+      commodity_code:      { regex: /…/ },
+      number_of_packages:  { regex: /…/ },
+      total_net_weight_kg: { regex: /…/ }
     },
-    country_of_origin: { x1: <n>, x2: <n>, regex: /…/ },   // optional
-    nirms:             { x1: <n>, x2: <n>, regex: /…/ },   // optional
-    blanketNirmsValue: { x1: <n>, x2: <n>, maxHeadersY: <n>, regex: /…/ },  // if blanket NIRMS
-    blanketTreatmentTypeValue: { x1: <n>, x2: <n>, maxHeadersY: <n>, regex: /…/ }, // if blanket treatment
-    minHeadersY: <number>,  // top of header row band
-    maxHeadersY: <number>,  // bottom of header row band
-    findUnitInHeader: true,            // usually true for PDF; omit if not needed
-    strictUnitMatch: true,             // omit if not needed
-    validateCountryOfOrigin: true      // include when country_of_origin and nirms are present
+    country_of_origin: { regex: /…/ }, // optional
+    nirms: { regex: /…/ },             // optional
+    findUnitInHeader: true,            // when the unit is read from the header
+    validateCountryOfOrigin: true       // when country_of_origin and nirms are present
   }
 }
 ```
 
 **Field mapping rules (PDF):**
 
-- Mandatory fields (`description`, `commodity_code`, `number_of_packages`, `total_net_weight_kg`, and optionally `type_of_treatment`) go into the `headers` object
-- Optional fields (`country_of_origin`, `nirms`) are root-level properties on the model, each with `x1`, `x2`, and `regex`
+- Mandatory fields (`description`, `number_of_packages`, `total_net_weight_kg`, and either `commodity_code` or `nature_of_products` and `type_of_treatment`) go into the `headers` object, according to the document
+- Optional fields (`country_of_origin`, `nirms`) are root-level properties on the model, each with a header `regex`; add boundary settings only where needed
 - Blanket values (NIRMS resolved from page header, treatment type resolved from a fixed cell) go in their own named root-level properties (`blanketNirmsValue`, `blanketTreatmentTypeValue`)
 - `validateCountryOfOrigin: true` must be set when both `country_of_origin` and `nirms` are present
 - `findUnitInHeader: true` must be set when the net weight unit is read from the header row rather than from each data row
 
 ## Key PDF Parser Implementation Patterns
 
-### Coordinate-based establishment number matching (matcher)
+### Establishment number matching (matcher)
 
-```js
-const itemsInRegion = page.content.filter(
-  (item) =>
-    item.x >= estNoConfig.x1 &&
-    item.x <= estNoConfig.x2 &&
-    item.y >= estNoConfig.y1 &&
-    item.y <= estNoConfig.y2
-)
-if (!regex.test(estNoConfig.regex, itemsInRegion)) {
-  return matcherResult.WRONG_ESTABLISHMENT_NUMBER
-}
-```
+Match the establishment number against page content. Where a specific region is needed, filter by the configured `x1`, `x2`, `y1` and `y2` before testing the regex, as in the Giovanni3 matcher; otherwise follow the M&S or Greggs matcher.
 
 ### Dynamic header boundary discovery (parser)
 
 ```js
-const boundaries = discoverHeaderBoundaries(pageContent, CORE_HEADERS, {
-  minY: headers.MODEL_KEY.minHeadersY,
-  maxY: headers.MODEL_KEY.maxHeadersY
-})
-const withAnchors = mergeAnchorBoundaries(headerRowContent, boundaries)
-const expanded = expandBoundariesToMidpoints(withAnchors, EDGE_PADDING)
-// Remove anchor keys before extraction
-const extractionBoundaries = Object.fromEntries(
-  Object.entries(expanded).filter(([k]) => !(k in ANCHOR_HEADERS))
+// Filter to the header band first if the document requires it.
+const headerRowContent = pageContent.filter(
+  (item) => item.y >= minHeadersY && item.y <= maxHeadersY
 )
+const boundaries = discoverHeaderBoundaries(headerRowContent, model.headers)
+if (!boundaries) {
+  // Return the repository-standard no-match result.
+}
 ```
+
+The optional third argument to `discoverHeaderBoundaries` is a numeric threshold, not a Y-range object. Discover optional column boundaries separately and pass the resulting boundaries to `mapPdfDynamicHeaderParser`. If headers are only present on the first page, reuse the discovered boundaries on subsequent pages.
+
+Derive any necessary offsets from real extracted header and data positions, document why they are needed, and explicitly apply them after discovery. A model's `x1Offset` and `x2Offset` properties do not change shared helper behaviour by themselves. Check each resulting range against nearby columns.
 
 ### Anchor columns
 
-Anchor columns (e.g. `gross_weight`, `country_of_origin`) establish midpoints that prevent adjacent columns from bleeding into each other. Add them to `ANCHOR_HEADERS` with only a `regex`; merge them before `expandBoundariesToMidpoints`; then strip them before passing to `mapPdfDynamicHeaderParser`.
+When needed, anchor columns (e.g. `gross_weight`) establish midpoints that prevent adjacent columns from bleeding into each other. Follow Giovanni3's discovery and expansion pattern, and remove anchors that are not themselves extracted before mapping. Test the behaviour when an optional anchor is absent.
 
 ### Blanket value resolution
 
-Blanket values are resolved from page content using coordinate filtering before row extraction, then passed to the combine-parser step. See `discoverOptionalBoundaries` in `src/services/parsers/giovanni/model3.js` for the pattern.
+The shared PDF mapper applies configured blanket values when mapping rows. See `applyBlanketValues` and `extractBlanketValuesPdf` in `src/services/parser-map-pdf.js` and the Giovanni3 model configuration.
+
+### Validation
+
+- Base fixture coordinates on representative extracted PDFs, not invented header positions. Check the mapped values against the source, including columns adjacent to unextracted fields.
+- Cover aligned headers, demonstrated header offsets, horizontal shifts, missing required and optional headers, and multipage layouts as applicable.
+- Test row grouping and footer handling with the document's actual row spacing and page structure, including wrapped headers and missing units where relevant.
+- Run the focused matcher, parser and parser-service tests, and validate representative PDFs where available. Do not treat skipped tests as passing validation.
 
 ## Registration Differences vs Excel/CSV
 
@@ -163,7 +153,7 @@ Blanket values are resolved from page content using coordinate filtering before 
 
 ## Output Requirements
 
-- Output should be code files in the same pattern as the existing codebase — `src/services/matchers/giovanni/model3.js` and `src/services/parsers/giovanni/model3.js` are the canonical references
+- Output should follow existing PDF matcher and parser patterns appropriate to the document's layout
 - Create new files in the appropriate folders with the correct naming convention
 - Modify `src/services/model-headers-pdf.js`, `src/services/model-parsers.js`, and `src/services/parser-model.js` as needed
 - Use code examples for few-shot learning and to ensure output matches expectations
